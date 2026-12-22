@@ -35,14 +35,15 @@ composer require armstrong/judoscale-php
 
 ### Start the agent
 
-Run `vendor/bin/judoscale-agent` beside the web server. On Heroku, add `.profile.d/judoscale.sh` to the app:
+Run `vendor/bin/judoscale-agent` beside the web server, on every instance that serves web requests. It
+exits straight away if `JUDOSCALE_URL` isn't set.
+
+Heroku runs `.profile.d` scripts on every dyno, so check for `web` when starting it there. Add
+`.profile.d/judoscale.sh` to the app:
 
 ```bash
-vendor/bin/judoscale-agent &
+[[ "$DYNO" == web.* ]] && vendor/bin/judoscale-agent &
 ```
-
-On Heroku the agent exits straight away on dynos other than `web`. It does the same anywhere
-`JUDOSCALE_URL` isn't set.
 
 ### Symfony
 

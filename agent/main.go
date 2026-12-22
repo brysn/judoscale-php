@@ -24,7 +24,7 @@ import (
 )
 
 const (
-	version     = "0.1.0"
+	version     = "0.1.1"
 	defaultAddr = "127.0.0.1:8127"
 	interval    = 10 * time.Second
 	maxAttempts = 3
@@ -137,10 +137,7 @@ func main() {
 	log.SetPrefix("[judoscale-agent] ")
 
 	hostname, _ := os.Hostname()
-	name, web := container(os.Getenv, hostname)
-	if !web {
-		return
-	}
+	name := container(os.Getenv, hostname)
 	base := strings.TrimRight(os.Getenv("JUDOSCALE_URL"), "/")
 	if base == "" {
 		log.Print("not started, JUDOSCALE_URL is not set")
