@@ -38,8 +38,22 @@ composer require armstrong/judoscale-php
 Run `vendor/bin/judoscale-agent` beside the web server. On Heroku, add `.profile.d/judoscale.sh` to the app:
 
 ```bash
-vendor/bin/judoscale-agent &
+# Restarts the agent if it crashes, but gives up after 3 crashes in a row within 10 seconds of starting.
+(
+    crashes=0
+    while [ "$crashes" -lt 3 ]; do
+        started=$SECONDS
+        vendor/bin/judoscale-agent && exit
+        if [ $((SECONDS - started)) -lt 10 ]; then crashes=$((crashes + 1)); else crashes=0; fi
+        echo "[judoscale-agent] crashed"
+        sleep 5
+    done
+    echo "[judoscale-agent] crashed 3 times in a row, not restarting"
+) &
 ```
+
+Crashes and failed reports are logged with the prefix `[judoscale-agent]`. The app keeps working while the
+agent is off.
 
 On Heroku the agent exits straight away on dynos other than `web`. It does the same anywhere
 `JUDOSCALE_URL` isn't set.
